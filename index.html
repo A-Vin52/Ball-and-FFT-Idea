@@ -1,0 +1,116 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rigid Multi-Ball in Frame Game with Ellipse Visualization + FFT Audio Control</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.2/p5.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.2/addons/p5.sound.min.js"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="game-container">
+    <p class="credit-text">Created by Anatoly Vinokurov with help of AI, for free use and development. Now with FFT Audio Control!</p>
+    <div id="canvas-container"></div>
+    
+    <!-- Audio Controls -->
+    <div class="audio-controls">
+      <div class="audio-file-input">
+        <label for="audio-file">Load MP3 File:</label>
+        <input type="file" id="audio-file" accept=".mp3,.wav,.ogg">
+      </div>
+      
+      <div class="audio-status" id="audio-status" style="display: none;">
+        <span id="audio-filename">No file loaded</span>
+        <button id="play-pause-btn" class="audio-btn" disabled>Play</button>
+        <button id="stop-audio-btn" class="audio-btn" disabled>Stop</button>
+      </div>
+      
+      <div class="fft-controls">
+        <div class="fft-control">
+          <label>FFT Bands</label>
+          <input type="range" id="fft-bands" class="fft-slider" min="16" max="256" value="64" step="16">
+          <span id="fft-bands-value">64</span>
+        </div>
+        
+        <div class="fft-control">
+          <label>Smoothing</label>
+          <input type="range" id="fft-smoothing" class="fft-slider" min="0" max="0.9" value="0.8" step="0.1">
+          <span id="fft-smoothing-value">0.8</span>
+        </div>
+        
+        <div class="fft-control">
+          <label>Speed Multiplier</label>
+          <input type="range" id="speed-multiplier" class="fft-slider" min="0.1" max="5" value="2" step="0.1">
+          <span id="speed-multiplier-value">2.0</span>
+        </div>
+        
+        <div class="frequency-bars" id="frequency-bars"></div>
+      </div>
+    </div>
+    
+    <div class="main-controls">
+      <div class="quantity-control">
+        <label for="quantity-input">Number of Balls:</label>
+        <input type="number" id="quantity-input" min="1" max="10" value="1">
+      </div>
+      <button id="start-btn">Start</button>
+      <button id="continue-btn">Continue</button>
+      <button id="stop-btn">Pause & Hide Balls</button>
+      <button id="reset-btn">Reset</button>
+      <button id="vertical-symmetry-btn" class="symmetry-btn">Toggle Vertical Symmetry</button>
+      <button id="horizontal-symmetry-btn" class="symmetry-btn">Toggle Horizontal Symmetry</button>
+      <button id="diagonal-tl-br-symmetry-btn" class="symmetry-btn">Toggle Diagonal TL-BR Symmetry</button>
+      <button id="diagonal-tr-bl-symmetry-btn" class="symmetry-btn">Toggle Diagonal TR-BL Symmetry</button>
+      <button id="download-btn" class="download-btn">Download Image</button>
+    </div>
+    
+    <div id="ball-controls" class="ball-controls"></div>
+  </div>
+
+  <script src="js/ballPhysics.js"></script>
+  <script src="js/audioManager.js"></script>
+  <script src="js/uiControls.js"></script>
+  <script src="js/drawing.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
